@@ -7,6 +7,7 @@
 - Cuatro módulos C23 públicos: centroides, calibración, incremental y recalibración por revisión.
 - CMake `find_package(vmar_prototypes 0.3.2 CONFIG REQUIRED)` e instalación privada.
 - Tests originales PT-F1…PT-F3-F2, dos ejemplos genéricos, consumidor externo.
+- Ejemplo `examples/python_ctypes.py` con biblioteca compartida opcional (`VMAR_PROTO_BUILD_SHARED=ON`); guía `docs/PYTHON_C23.es.md`.
 - Referencias R32/R128 y comparadores Python, con rutas originales configurables por variables de entorno.
 - API, ADR, síntesis científica, licencia, citación, contribución, seguridad, CI y estrategia de versiones.
 
@@ -22,6 +23,10 @@ Rubén observó en macOS: PT-C1 `10/10` CTest PASS, instalación de headers/bibl
 4. Metadatos y guías de publicación añadidos; los archivos C23 de API/implementación son idénticos a PT-C1.
 
 ## Puertas pendientes de publicación
+
+La comprobación final, ahora reproducible con un único comando en macOS, está
+documentada en [`PT-P1_FINAL_CIERRE.es.md`](PT-P1_FINAL_CIERRE.es.md) y en
+`scripts/validate_pt_p1_macos.sh`.
 
 - [ ] Validar ZIP de fuentes extraído en carpeta nueva, compilación limpia y `ctest 10/10` en AppleClang.
 - [ ] Confirmar instalación a prefijo privado y consumidor externo `PASS`.

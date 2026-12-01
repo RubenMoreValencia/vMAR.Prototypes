@@ -19,6 +19,18 @@ ctest --test-dir build-cmake --output-on-failure
 
 Ten tests are expected: eight regression/fixture tests plus two image-independent examples. On a GCC C23 toolchain, `make check` is also available.
 
+## Python usage (optional)
+
+Python 3 can load the same C23 mathematics with the standard-library `ctypes` module:
+
+```sh
+cmake -S . -B build-python -DVMAR_PROTO_BUILD_SHARED=ON
+cmake --build build-python --parallel
+python3 examples/python_ctypes.py --library build-python/libvmar_prototypes.dylib
+```
+
+On Linux use `libvmar_prototypes.so`. See the [Python integration guide](docs/PYTHON_C23.es.md).
+
 ## Install and consume
 
 ```sh
@@ -44,5 +56,6 @@ The package CMake version is `0.3.2`; PT-F1 legacy version macros in `prototypes
 - [Scientific synthesis and boundaries](docs/SINTESIS_CIENTIFICA.es.md)
 - [Publication strategy](docs/PUBLICACION_VERSIONADO.es.md)
 - [Consolidation acceptance gate](evidence/PT_C1/GATE.md)
+- [PT-P1-Final publication gate](docs/PT-P1_FINAL_CIERRE.es.md)
 
 PT-C1 was verified on the researcher's Mac: 10/10 CTest tests, external CMake install/consumer PASS and 18/18 SHA-256 manifest checks. The PT-P1 **release package** still requires fresh verification and explicit destination approval; no public repository or release has been created yet. See [PT-P1 publication checklist](docs/PT-P1_PUBLICACION.es.md).

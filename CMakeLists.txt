@@ -10,8 +10,11 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 option(VMAR_PROTO_BUILD_TESTS "Build PT-F1/F2/F3-F1 regressions and PT-F3-F2 tests" ON)
 option(VMAR_PROTO_BUILD_EXAMPLES "Build image-independent C23 integration examples" ON)
+option(VMAR_PROTO_BUILD_SHARED "Build a shared library for Python ctypes and other FFI consumers" OFF)
 
-add_library(vmar_prototypes STATIC src/prototypes.c src/calibration.c src/incremental.c src/recalibration.c)
+set(VMAR_PROTO_SOURCES src/prototypes.c src/calibration.c src/incremental.c src/recalibration.c)
+
+add_library(vmar_prototypes STATIC ${VMAR_PROTO_SOURCES})
 add_library(vmar_prototypes::prototypes ALIAS vmar_prototypes)
 set_target_properties(vmar_prototypes PROPERTIES EXPORT_NAME prototypes)
 target_include_directories(vmar_prototypes PUBLIC
@@ -22,6 +25,20 @@ if(NOT MSVC)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(vmar_prototypes PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(VMAR_PROTO_BUILD_SHARED)
+  add_library(vmar_prototypes_shared SHARED ${VMAR_PROTO_SOURCES})
+  set_target_properties(vmar_prototypes_shared PROPERTIES OUTPUT_NAME vmar_prototypes)
+  target_include_directories(vmar_prototypes_shared PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+  if(NOT MSVC)
+    target_link_libraries(vmar_prototypes_shared PUBLIC m)
+  endif()
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(vmar_prototypes_shared PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
 endif()
 
 if(BUILD_TESTING AND VMAR_PROTO_BUILD_TESTS)
@@ -73,6 +90,11 @@ install(TARGETS vmar_prototypes EXPORT vmar_prototypesTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(VMAR_PROTO_BUILD_SHARED)
+  install(TARGETS vmar_prototypes_shared
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 install(DIRECTORY include/vmar_prototypes DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT vmar_prototypesTargets FILE vmar_prototypesTargets.cmake
   NAMESPACE vmar_prototypes:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/vmar_prototypes)

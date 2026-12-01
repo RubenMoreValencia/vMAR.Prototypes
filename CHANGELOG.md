@@ -9,6 +9,7 @@
 - Oráculos R32/R128 parametrizados mediante `VMAR_R32_PROJECT_DIR` y `VMAR_R128_PROJECT_DIR` para eliminar rutas privadas del repositorio.
 - Documentación de funciones, contratos, limitaciones, ADR, síntesis de evidencias, estrategia y metadatos de cita.
 - **Publicación aún no ejecutada**; la etiqueta se aplicará únicamente después del control final del paquete.
+- Ejemplo opcional Python 3 con `ctypes` y biblioteca compartida C23; sin modificaciones en los ocho archivos matemáticos congelados.
 
 ### Historial experimental cerrado
 
