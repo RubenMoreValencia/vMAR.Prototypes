@@ -1,0 +1,26 @@
+name: C23 contracts and install
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-cmake -DVMAR_PROTO_BUILD_TESTS=ON -DVMAR_PROTO_BUILD_EXAMPLES=ON
+      - name: Build
+        run: cmake --build build-cmake --parallel
+      - name: Test
+        run: ctest --test-dir build-cmake --output-on-failure
+      - name: Install to private prefix
+        run: cmake --install build-cmake --prefix "$PWD/stage"
+      - name: Configure external consumer
+        run: cmake -S examples/consumer -B build-consumer -DCMAKE_PREFIX_PATH="$PWD/stage"
+      - name: Build external consumer
+        run: cmake --build build-consumer --parallel
+      - name: Run external consumer
+        run: ./build-consumer/vmar_external_consumer

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(vmar_prototypes_external_consumer LANGUAGES C)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+find_package(vmar_prototypes 0.3.2 CONFIG REQUIRED)
+add_executable(vmar_external_consumer ../generic_features.c)
+target_link_libraries(vmar_external_consumer PRIVATE vmar_prototypes::prototypes)

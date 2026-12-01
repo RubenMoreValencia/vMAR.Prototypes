@@ -1,0 +1,4 @@
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+include("${CMAKE_CURRENT_LIST_DIR}/vmar_prototypesTargets.cmake")
+check_required_components(vmar_prototypes)

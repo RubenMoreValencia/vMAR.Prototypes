@@ -1,0 +1,8 @@
+build*/
+stage/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+.DS_Store

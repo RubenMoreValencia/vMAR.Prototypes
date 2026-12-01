@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Si utiliza vMAR.Prototypes, cite el software y la versión exacta de distribución."
+title: "vMAR.Prototypes: biblioteca C23 general de centroides, calibración y aprendizaje incremental"
+type: software
+authors:
+  - family-names: "More Valencia"
+    given-names: "Rubén Alexander"
+license: MIT
+version: "0.3.2-ptp1"
+abstract: >-
+  Biblioteca C23 independiente del dominio para prototipos matemáticos,
+  calibración y rechazo, actualización incremental y recalibración por revisión,
+  con contratos y oráculos R32/R128 independientes.
