@@ -3,14 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct vmar_proto_calibration {
-    size_t class_count, correct, total;
-    double score_floor, margin_floor;
-    double *radii;
-    uint32_t *class_ids;
-    char schema_id[VMAR_PROTO_SCHEMA_MAX + 1];
-    unsigned char cautious;
-};
+#include "persistence_private.h"
+
 
 static int compare_double(const void *a, const void *b) {
     double x = *(const double *)a, y = *(const double *)b;
@@ -129,6 +123,8 @@ vmar_proto_status vmar_proto_calibrate_new(
     c->score_floor=quantile7(bestvals,correct,cfg->score_quantile);
     c->margin_floor=quantile7(margins,correct,cfg->margin_quantile);
     c->correct=correct;c->total=nc;c->class_count=k;c->cautious=cfg->allow_cautious?1:0;
+    c->model_identity=vmar_proto_internal_model_identity(model);
+    c->config=*cfg; c->config.allow_cautious=c->cautious;
     memcpy(c->class_ids,d.class_ids,k*sizeof(uint32_t));
     memcpy(c->schema_id,d.schema_id,strlen(d.schema_id)+1);
     free(scratch);free(counts);*out=c;return VMAR_PROTO_OK;
@@ -189,4 +185,27 @@ vmar_proto_status vmar_proto_decide(const vmar_proto_model *model,
 void vmar_proto_calibration_destroy(vmar_proto_calibration *c) {
     if(!c)return;
     free(c->radii);free(c->class_ids);free(c);
+}
+
+/* PT-F2 additive geometric policy, preserving all legacy prediction math. */
+vmar_proto_status vmar_proto_decide_geometric(
+    const vmar_proto_model *model, const vmar_proto_calibration *calibration,
+    const vmar_proto_matrix_view *query, double lambda, vmar_proto_decision *out) {
+    if (!isfinite(lambda) || lambda <= 0 || !out || out->struct_size!=sizeof(*out))
+        return VMAR_PROTO_ERR_ARGUMENT;
+    vmar_proto_decision result={.struct_size=sizeof(result)};
+    vmar_proto_status st=vmar_proto_decide(model,calibration,query,&result);
+    if(st!=VMAR_PROTO_OK)return st;
+    if(!isfinite(result.winning_radius) || result.winning_radius<0 ||
+       !isfinite(result.winning_distance) || result.winning_distance<0)
+        return VMAR_PROTO_ERR_NUMERIC;
+    /* Long double avoids overflow in usual platforms; an overflowing positive
+       product is greater than every finite double distance, hence admissible. */
+    if(result.kind==VMAR_PROTO_ACCEPT &&
+       (long double)result.winning_distance>(long double)lambda*result.winning_radius) {
+        result.kind=VMAR_PROTO_REJECT;
+        result.reason=VMAR_PROTO_REASON_GEOMETRIC_GATE;
+    }
+    *out=result;
+    return VMAR_PROTO_OK;
 }

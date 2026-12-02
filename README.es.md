@@ -1,12 +1,17 @@
-# vMAR.Prototypes — biblioteca C23, candidato de publicación PT-P1
+# vMAR.Prototypes 0.3.5
 
-Para usar la biblioteca también desde Python 3 (sin bibliotecas adicionales),
-consulte [la guía de integración Python–C23](docs/PYTHON_C23.es.md).
+Biblioteca C23 independiente del dominio de DSNeuralRNAS / vMAR. Autor: Dr. Rubén Alexander More Valencia. [English](README.md) · [MIT](LICENSE) · [API](docs/API_INVENTARIO.es.md).
 
-La guía principal de esta entrega se encuentra en [README_PT_C1.es.md](README_PT_C1.es.md).
+Consolida la matemática validada en O.5 de vMAR.Image: centroides, distancias, calibración, puerta geométrica, aprendizaje incremental copy-on-write, ledger de orígenes/eventos, recalibración por revisión, persistencia VMARPT01 y checkpoints VMARPI01. No depende de Image ni de ML para compilarse. El consumidor define su representación, etiquetas y condiciones de utilización.
 
-PT-P1 reúne **sin modificar** las fuentes matemáticas cerradas de PT-F1, PT-F2, PT-F3-F1 y PT-F3-F2. La biblioteca es independiente del dominio; `vMAR.Image`, `vMAR.ML` u otros consumidores podrán utilizar su API mediante adaptadores externos, sin dependencias circulares.
+```sh
+CC=clang sh scripts/validate_release.sh
+```
 
-PT-C1 ya superó la instalación y el consumidor externo en AppleClang/macOS. Esta carpeta PT-P1 añade preparación de repositorio, archivos de publicación, metadatos de cita y scripts R portables. **Todavía no se ha publicado.** Los controles propios de esta distribución figuran en [PT-P1_PUBLICACION.es.md](docs/PT-P1_PUBLICACION.es.md).
+Requiere C23, CMake >= 3.21 y Python 3 para el ejemplo ctypes. Ejecuta 12 CTest, instalación y consumidores externos. `make check CC=clang` es una alternativa estática. Véase [README en inglés](README.md) para `find_package(vmar_prototypes 0.3.5 CONFIG REQUIRED)`.
 
-La guía histórica PT-F1 se conserva en `docs/historical/README_PT_F1.es.md`.
+- [Persistencia estática](docs/PT_PERSISTENCE_V1.es.md) y [checkpoints](docs/PT_INCREMENTAL_CHECKPOINT_V1.es.md).
+- [Puerta geométrica](docs/PT_GEOMETRIC_GATE_CANDIDATE.es.md) y [notas de versión](RELEASE_NOTES.md).
+- [vMAR.Image](https://github.com/RubenMoreValencia/vMAR.Image) 0.4.12 y [vMAR.ML](https://github.com/RubenMoreValencia/vMAR.ML) 0.1.0.
+
+Los checkpoints no incluyen todos los vectores originales; recalibrar exactamente exige referencias del consumidor. FNV no autentica archivos. Las evidencias PT-P1 son históricas, no describen las huellas de esta versión. No se garantiza ABI estable 1.0 ni rendimiento universal.

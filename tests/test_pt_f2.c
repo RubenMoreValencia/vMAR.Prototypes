@@ -32,6 +32,24 @@ int main(void) {
     CHECK(vmar_proto_decide(m,c,&q,&result)==VMAR_PROTO_OK);
     CHECK(result.kind==VMAR_PROTO_REJECT);
     CHECK(result.reason==VMAR_PROTO_REASON_OUTSIDE_POLICY);
+
+    /* Geometric extension: no change to legacy decisions or diagnostics. */
+    const double outside[]={-3,-3};q.features=outside;
+    CHECK(vmar_proto_decide(m,c,&q,&result)==VMAR_PROTO_OK);
+    CHECK(result.kind==VMAR_PROTO_ACCEPT && result.winning_distance>result.winning_radius);
+    vmar_proto_decision gated={.struct_size=sizeof(gated)};
+    CHECK(vmar_proto_decide_geometric(m,c,&q,1.0,&gated)==VMAR_PROTO_OK);
+    CHECK(gated.kind==VMAR_PROTO_REJECT && gated.reason==VMAR_PROTO_REASON_GEOMETRIC_GATE);
+    CHECK(gated.best_score==result.best_score && gated.margin==result.margin && gated.predicted_class_id==result.predicted_class_id);
+    CHECK(vmar_proto_decide_geometric(m,c,&q,10.0,&gated)==VMAR_PROTO_OK && gated.kind==VMAR_PROTO_ACCEPT);
+    CHECK(vmar_proto_decide_geometric(m,c,&q,0.0,&gated)==VMAR_PROTO_ERR_ARGUMENT);
+    CHECK(vmar_proto_decide_geometric(m,c,&q,NAN,&gated)==VMAR_PROTO_ERR_ARGUMENT);
+    q.features=x;
+    CHECK(vmar_proto_decide_geometric(m,c,&q,1.0,&gated)==VMAR_PROTO_OK && gated.kind==VMAR_PROTO_ACCEPT);
+    q.features=edge;
+    CHECK(vmar_proto_decide_geometric(m,c,&q,1.0,&gated)==VMAR_PROTO_OK && gated.kind==VMAR_PROTO_CAUTIOUS_ACCEPT);
+    q.features=far;
+    CHECK(vmar_proto_decide_geometric(m,c,&q,1.0,&gated)==VMAR_PROTO_OK && gated.kind==VMAR_PROTO_REJECT);
     q.schema_id="wrong_schema";
     CHECK(vmar_proto_decide(m,c,&q,&result)==VMAR_PROTO_ERR_SCHEMA);
 

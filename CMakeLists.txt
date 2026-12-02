@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(vMAR_Prototypes VERSION 0.3.2 LANGUAGES C)
+project(vMAR_Prototypes VERSION 0.3.5 LANGUAGES C)
 
 include(GNUInstallDirs)
 include(CTest)
@@ -12,7 +12,7 @@ option(VMAR_PROTO_BUILD_TESTS "Build PT-F1/F2/F3-F1 regressions and PT-F3-F2 tes
 option(VMAR_PROTO_BUILD_EXAMPLES "Build image-independent C23 integration examples" ON)
 option(VMAR_PROTO_BUILD_SHARED "Build a shared library for Python ctypes and other FFI consumers" OFF)
 
-set(VMAR_PROTO_SOURCES src/prototypes.c src/calibration.c src/incremental.c src/recalibration.c)
+set(VMAR_PROTO_SOURCES src/prototypes.c src/calibration.c src/incremental.c src/recalibration.c src/persistence.c src/checkpoint.c)
 
 add_library(vmar_prototypes STATIC ${VMAR_PROTO_SOURCES})
 add_library(vmar_prototypes::prototypes ALIAS vmar_prototypes)
@@ -42,6 +42,12 @@ if(VMAR_PROTO_BUILD_SHARED)
 endif()
 
 if(BUILD_TESTING AND VMAR_PROTO_BUILD_TESTS)
+  add_executable(test_pt_checkpoint tests/test_checkpoint.c)
+  target_link_libraries(test_pt_checkpoint PRIVATE vmar_prototypes)
+  add_test(NAME pt_o5e_incremental_checkpoint COMMAND test_pt_checkpoint)
+  add_executable(test_pt_persistence tests/test_persistence.c)
+  target_link_libraries(test_pt_persistence PRIVATE vmar_prototypes)
+  add_test(NAME pt_o5_persistence_contracts COMMAND test_pt_persistence)
   add_executable(test_pt_f1 tests/test_pt_f1.c)
   target_link_libraries(test_pt_f1 PRIVATE vmar_prototypes)
   add_test(NAME pt_f1_math_contracts COMMAND test_pt_f1)

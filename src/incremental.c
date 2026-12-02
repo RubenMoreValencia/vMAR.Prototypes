@@ -3,17 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct vmar_proto_incremental_state {
-    size_t dim,k,n,origin_n,reserved_n,event_n;
-    uint64_t revision;
-    uint32_t *ids;
-    size_t *counts;
-    double *mu;
-    uint64_t *origins,*reserved,*events;
-    char schema[VMAR_PROTO_SCHEMA_MAX];
-    double temperature;
-    vmar_proto_incremental_calibration_state calibration_state;
-};
+#include "incremental_private.h"
+
 
 static int mul_size(size_t a,size_t b,size_t *out) {
     if(a && b>SIZE_MAX/a)return 0;
@@ -45,7 +36,7 @@ static void *checked_alloc(size_t count,size_t element) {
 void vmar_proto_incremental_destroy(vmar_proto_incremental_state *s) {
     if(!s)return;
     free(s->ids);free(s->counts);free(s->mu);
-    free(s->origins);free(s->reserved);free(s->events);free(s);
+    free(s->origins);free(s->reserved);free(s->events);free(s->event_sizes);free(s);
 }
 
 vmar_proto_status vmar_proto_incremental_from_model(
@@ -145,7 +136,8 @@ vmar_proto_status vmar_proto_incremental_update_new(
     s->origins=checked_alloc(onew,sizeof(uint64_t));
     s->reserved=checked_alloc(s->reserved_n,sizeof(uint64_t));
     s->events=checked_alloc(enew,sizeof(uint64_t));
-    if(!s->ids||!s->counts||!s->mu||!s->origins||!s->reserved||!s->events){
+    s->event_sizes=checked_alloc(enew,sizeof(size_t));
+    if(!s->ids||!s->counts||!s->mu||!s->origins||!s->reserved||!s->events||!s->event_sizes){
         vmar_proto_incremental_destroy(s);return VMAR_PROTO_ERR_ALLOC;
     }
     memcpy(s->ids,p->ids,p->k*sizeof(uint32_t));
@@ -155,7 +147,9 @@ vmar_proto_status vmar_proto_incremental_update_new(
     memcpy(s->origins+p->origin_n,b->origin_ids,b->data.sample_count*sizeof(uint64_t));
     if(s->reserved_n)memcpy(s->reserved,p->reserved,s->reserved_n*sizeof(uint64_t));
     if(p->event_n)memcpy(s->events,p->events,p->event_n*sizeof(uint64_t));
+    if(p->event_n)memcpy(s->event_sizes,p->event_sizes,p->event_n*sizeof(size_t));
     s->events[p->event_n]=b->event_id;
+    s->event_sizes[p->event_n]=b->data.sample_count;
 
     /* PT-F1 refit sums in row order; PT-F3 weighted means are mathematically
        equivalent but not promised bit-identical under IEEE 754. */

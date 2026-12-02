@@ -5,14 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct vmar_proto_model {
-    size_t feature_dim, class_count, trained_samples;
-    uint32_t *class_ids;
-    size_t *class_counts;
-    double *centroids;
-    char schema_id[VMAR_PROTO_SCHEMA_MAX];
-    double temperature;
-};
+#include "persistence_private.h"
+
 
 static int mul_overflow(size_t a, size_t b, size_t *out) {
     if (a && b > SIZE_MAX / a) return 1;

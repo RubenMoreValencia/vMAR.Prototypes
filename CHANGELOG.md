@@ -1,4 +1,21 @@
-# Historial de cambios — vMAR.Prototypes
+# Changelog
+
+## 0.3.5 — O.5 validated source distribution
+
+- VMARPI01 incremental checkpoints, ledger inspection and exact static projection.
+- Revision-bound recalibration checks actual training origin membership.
+- VMARPT01 static snapshots and optional geometric gate retained.
+- Publication metadata and build/consumer wrappers updated; no new numerical algorithm.
+
+## 0.3.4 — O.5-A candidate
+
+- Static native model/calibration snapshot V1, exact binary64 state, bounded decoder, no-overwrite publication.
+- Matched calibration identity and original policy inspection, no incremental persistence yet.
+
+## 0.3.3 — R2-O candidate
+
+- Unpublished additive geometric decision gate candidate. Existing policy is unchanged.
+
 
 ## v0.3.2-ptp1 — Candidato de publicación (2026-12-01)
 

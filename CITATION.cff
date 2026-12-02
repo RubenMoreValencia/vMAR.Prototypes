@@ -6,8 +6,9 @@ authors:
   - family-names: "More Valencia"
     given-names: "Rubén Alexander"
 license: MIT
-version: "0.3.2-ptp1"
+version: "0.3.5"
+repository-code: "https://github.com/RubenMoreValencia/vMAR.Prototypes"
 abstract: >-
   Biblioteca C23 independiente del dominio para prototipos matemáticos,
   calibración y rechazo, actualización incremental y recalibración por revisión,
-  con contratos y oráculos R32/R128 independientes.
+  persistencia estática y checkpoints incrementales, con contratos y oráculos R32/R128 independientes.

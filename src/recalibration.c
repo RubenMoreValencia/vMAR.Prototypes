@@ -3,16 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct vmar_proto_revision_calibration {
-    uint64_t revision;
-    size_t k,d,n_train,n_cal,n_correct;
-    uint32_t *ids;
-    size_t *counts;
-    double *centroids,*radii;
-    double temperature,score_floor,margin_floor;
-    char schema[VMAR_PROTO_SCHEMA_MAX];
-    unsigned char cautious;
-};
+#include "incremental_private.h"
+
 
 static int product(size_t a,size_t b,size_t *out) {
     if(a && b>SIZE_MAX/a)return 0;
@@ -36,7 +28,8 @@ static int valid_partition(const vmar_proto_partition_view *p,
     return p&&p->struct_size==sizeof(*p)&&p->data.struct_size==sizeof(p->data)&&
         p->data.sample_count&&p->data.features&&p->data.class_ids&&
         p->data.schema_id&&p->origin_ids&&p->data.feature_dim==d->feature_dim&&
-        p->data.row_stride>=d->feature_dim;
+        p->data.row_stride>=d->feature_dim&&
+        (p->data.sample_count-1)<=(SIZE_MAX-d->feature_dim)/p->data.row_stride;
 }
 static int cmp_double(const void *a,const void *b) {
     double x=*(const double*)a,y=*(const double*)b;
@@ -92,13 +85,13 @@ vmar_proto_status vmar_proto_incremental_recalibrate_new(
     if(train->data.sample_count!=d.trained_samples||
        train->data.sample_count!=d.tracked_origin_count)return VMAR_PROTO_ERR_STATE;
     for(size_t i=0;i<train->data.sample_count;++i) {
-        if(!train->origin_ids[i]||contains(train->origin_ids,i,train->origin_ids[i]))
+        if(!train->origin_ids[i]||!contains(state->origins,state->origin_n,train->origin_ids[i])||contains(train->origin_ids,i,train->origin_ids[i]))
             return VMAR_PROTO_ERR_STATE;
         if(contains(cal->origin_ids,cal->data.sample_count,train->origin_ids[i]))
             return VMAR_PROTO_ERR_STATE;
     }
     for(size_t i=0;i<cal->data.sample_count;++i)
-        if(!cal->origin_ids[i]||contains(cal->origin_ids,i,cal->origin_ids[i]))
+        if(!cal->origin_ids[i]||!contains(state->reserved,state->reserved_n,cal->origin_ids[i])||contains(cal->origin_ids,i,cal->origin_ids[i]))
             return VMAR_PROTO_ERR_STATE;
     size_t k=d.class_count,n=train->data.sample_count,nc=cal->data.sample_count,cells,buffer_n;
     if(!product(k,d.feature_dim,&cells)||!product(k,6,&buffer_n)||
@@ -168,6 +161,8 @@ vmar_proto_status vmar_proto_incremental_recalibrate_new(
     c->revision=d.revision;c->k=k;c->d=d.feature_dim;
     c->n_train=n;c->n_cal=nc;c->n_correct=correct;
     c->temperature=d.temperature;c->cautious=cfg->allow_cautious?1:0;
+    c->config=*cfg;c->config.allow_cautious=c->cautious;
+    c->ledger_identity=vmar_proto_internal_ledger_identity(state);
     memcpy(c->ids,d.class_ids,k*sizeof(uint32_t));
     memcpy(c->counts,d.class_counts,k*sizeof(size_t));
     memcpy(c->centroids,d.centroids,cells*sizeof(double));
@@ -200,7 +195,7 @@ vmar_proto_status vmar_proto_incremental_decide_calibrated(
     if(query->feature_dim!=d.feature_dim||query->row_stride<d.feature_dim)
         return VMAR_PROTO_ERR_DIMENSION;
     if(strcmp(query->schema_id,d.schema_id))return VMAR_PROTO_ERR_SCHEMA;
-    if(c->revision!=d.revision||c->k!=d.class_count||c->d!=d.feature_dim||
+    if(c->ledger_identity!=vmar_proto_internal_ledger_identity(state)||c->revision!=d.revision||c->k!=d.class_count||c->d!=d.feature_dim||
        c->temperature!=d.temperature||strcmp(c->schema,d.schema_id))
         return VMAR_PROTO_ERR_STATE;
     for(size_t k=0;k<c->k;++k) {

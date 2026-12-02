@@ -1,4 +1,4 @@
-# Inventario público de API — vMAR.Prototypes PT-C1
+# Inventario público de API — vMAR.Prototypes 0.3.5
 
 Fecha: 2026-12-01. **Fuentes de verdad:** cabeceras `include/vmar_prototypes/*.h`; este documento es inventario editorial y no cambia contratos.
 
@@ -73,3 +73,16 @@ Solo biblioteca estándar C23 y `libm` en plataformas que lo requieran. El targe
 | `vMAR.ML` | Adaptador de observación/evaluación, si científicamente justificado | Lectura de puntuaciones/decisiones; sin meta-control interno |
 
 Las integraciones visuales o de meta-control requieren sus propias especificaciones. Nada en la biblioteca promete aprendizaje profundo, calibración probabilística empírica universal o mejora predictiva.
+
+## 7. Extensiones O.5 consolidadas
+
+| API pública | Contrato |
+|---|---|
+| `vmar_proto_decide_geometric` | Puerta geométrica opcional, no altera aprendizaje. |
+| `vmar_proto_snapshot_write/read/save/load` | VMARPT01, modelo estático y calibración compatible opcional. |
+| `vmar_proto_snapshot_identity` / `vmar_proto_snapshot_calibration_config` | Identidad no criptográfica y configuración vinculada. |
+| `vmar_proto_incremental_ledger` | Vista prestada inmutable de orígenes, reservas y eventos. |
+| `vmar_proto_incremental_project` | Proyección estática independiente, sin reajuste ni historial. |
+| `vmar_proto_checkpoint_write/read/save/load` | VMARPI01, estado incremental, ledger y calibración de revisión opcional. |
+
+Contratos completos: `PT_PERSISTENCE_V1.es.md` y `PT_INCREMENTAL_CHECKPOINT_V1.es.md`. La recalibración requiere IDs de entrenamiento exactos y referencias de calibración reservadas disjuntas.

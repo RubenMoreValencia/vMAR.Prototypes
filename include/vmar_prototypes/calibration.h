@@ -20,7 +20,8 @@ typedef enum vmar_proto_decision_reason {
     VMAR_PROTO_REASON_CONFIDENT = 1,
     VMAR_PROTO_REASON_GEOMETRIC_CAUTION = 2,
     VMAR_PROTO_REASON_OUTSIDE_POLICY = 3,
-    VMAR_PROTO_REASON_NOT_CALIBRATED = 4
+    VMAR_PROTO_REASON_NOT_CALIBRATED = 4,
+    VMAR_PROTO_REASON_GEOMETRIC_GATE = 5
 } vmar_proto_decision_reason;
 
 typedef struct vmar_proto_calibration_config {
@@ -79,6 +80,18 @@ vmar_proto_status vmar_proto_decide(
     const vmar_proto_model *model,
     const vmar_proto_calibration *calibration,
     const vmar_proto_matrix_view *query,
+    vmar_proto_decision *out);
+
+/* Optional additive gate: retain legacy decision unless confident and outside
+ * lambda * winning_radius. A veto becomes REJECT, not a new class.
+ * Finite lambda > 0 required; cautious decisions remain unchanged.
+ * A zero radius admits only zero distance. No mutation of model/calibration.
+ */
+vmar_proto_status vmar_proto_decide_geometric(
+    const vmar_proto_model *model,
+    const vmar_proto_calibration *calibration,
+    const vmar_proto_matrix_view *query,
+    double lambda,
     vmar_proto_decision *out);
 
 void vmar_proto_calibration_destroy(vmar_proto_calibration *calibration);
